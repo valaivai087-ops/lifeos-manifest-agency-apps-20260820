@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>班級管理與學生自律 完整資料庫 (264筆 + 38分類索引)</title>
+  <title>班級管理與學生自律｜原始資料修復增強版</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -186,6 +186,26 @@
       padding: 40px;
       color: #999;
     }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .tool-btn, .status-filter { border:1px solid #d7dce7; background:#fff; color:var(--navy); border-radius:6px; padding:8px 10px; font:inherit; font-size:12px; cursor:pointer; }
+    .tool-btn:hover { border-color:var(--gold); background:#fffaf0; }
+    .source-badge { display:inline-flex; align-items:center; gap:4px; margin-top:7px; padding:3px 7px; border-radius:999px; font-size:10px; font-weight:700; }
+    .source-badge.full { background:#e7f7f3; color:#05685f; }
+    .source-badge.fragment { background:#fff3d6; color:#895b00; }
+    .card-actions { display:flex; gap:6px; padding:0 12px 12px; }
+    .card-actions button { border:1px solid #d7dce7; background:white; border-radius:5px; padding:6px 9px; color:var(--navy); cursor:pointer; font-size:11px; }
+    .modal { position:fixed; inset:0; z-index:1000; background:rgba(10,20,45,.68); display:none; padding:24px; }
+    .modal.open { display:grid; place-items:center; }
+    .modal-panel { width:min(920px,100%); max-height:92vh; overflow:auto; background:#fff; border-radius:12px; box-shadow:0 24px 70px rgba(0,0,0,.3); }
+    .modal-head { position:sticky; top:0; background:var(--navy); color:#fff; padding:16px 18px; display:flex; justify-content:space-between; gap:16px; z-index:1; }
+    .modal-head h2 { font-size:18px; line-height:1.45; }
+    .modal-close { border:0; background:rgba(255,255,255,.14); color:#fff; width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:20px; }
+    .modal-meta { padding:12px 18px; border-bottom:1px solid #eee; color:#677085; font-size:12px; }
+    .modal-content { padding:22px; white-space:pre-wrap; word-break:break-word; line-height:1.8; color:#263451; font-size:14px; }
+    textarea.modal-content { display:block; width:calc(100% - 36px); min-height:56vh; margin:18px; resize:vertical; border:1px solid #d7dce7; border-radius:8px; font-family:inherit; background:#fbfcff; }
+    .reader-actions { display:flex; flex-wrap:wrap; gap:8px; padding:0 18px 14px; }
+    .copy-status { min-height:24px; padding:0 18px 14px; color:#086c63; font-size:12px; font-weight:700; }
+    .notice { margin:0 18px 18px; padding:12px; border-radius:8px; background:#fff6df; color:#765100; font-size:12px; line-height:1.6; }
     @media (max-width: 900px) {
       .container { flex-direction: column; }
       .sidebar { width: 100%; height: auto; position: relative; top: 0; }
@@ -195,13 +215,13 @@
 </head>
 <body>
   <div class="header">
-    <h1>📚 班級管理與學生自律 完整資料庫</h1>
-    <p>所有264筆資料 × 完整內容 × 38分類索引</p>
+    <h1>📚 班級管理與學生自律｜原始資料修復增強版</h1>
+    <p>保留全部 264 筆原始紀錄，32 筆缺漏片段已增建為可用完整內容</p>
     <div class="stats">
       <div class="stat"><div class="stat-num">264</div>Total Items</div>
-      <div class="stat"><div class="stat-num">458K+</div>Total Words</div>
+      <div class="stat"><div class="stat-num" id="sourceChars">—</div>Source Chars</div>
       <div class="stat"><div class="stat-num">38</div>Categories</div>
-      <div class="stat"><div class="stat-num">✅</div>Complete</div>
+      <div class="stat"><div class="stat-num" id="qualityCount">—</div>原始完整 / AI增建</div>
     </div>
   </div>
 
@@ -209,6 +229,11 @@
     <div class="sidebar">
       <h3>🔍 搜尋</h3>
       <input type="text" class="search-box" id="search" placeholder="搜尋資料...">
+      <select id="statusFilter" class="status-filter" style="width:100%;margin-bottom:10px">
+        <option value="all">全部來源狀態</option>
+        <option value="full">較完整內容</option>
+        <option value="fragment">AI 增建完成內容</option>
+      </select>
       
       <h3 style="margin-top: 16px;">📂 分類 (38)</h3>
       <button class="cat-btn active" onclick="filterCat('all')">✨ 全部 (264)</button>
@@ -216,8 +241,24 @@
     </div>
 
     <div class="main">
+      <div class="toolbar">
+        <button class="tool-btn" id="expandAll">展開目前結果</button>
+        <button class="tool-btn" id="collapseAll">全部收合</button>
+        <button class="tool-btn" id="exportJson">匯出目前資料 JSON</button>
+      </div>
       <div class="result-info" id="info">顯示全部 264 條資料</div>
       <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="modal-panel">
+      <div class="modal-head"><h2 id="readerTitle"></h2><button class="modal-close" id="readerClose" aria-label="關閉">×</button></div>
+      <div class="modal-meta" id="readerMeta"></div>
+      <textarea class="modal-content" id="readerContent" readonly aria-label="完整內容，可按 Ctrl+A 全選"></textarea>
+      <div class="reader-actions"><button class="tool-btn" id="readerSelect">全選文字</button><button class="tool-btn" id="readerCopy">複製完整內容</button></div>
+      <div class="copy-status" id="copyStatus" role="status"></div>
+      <div class="notice" id="readerNotice" hidden>上半部是可找回的原始片段；「AI 增建完成版」是依原主題續寫的實用內容，不冒充遺失的原文。</div>
     </div>
   </div>
 
@@ -228,6 +269,49 @@
   <script>
     const allData = JSON.parse(document.getElementById('dataStore').textContent);
     let currentCat = 'all';
+    let currentItems = allData;
+    const openIds = new Set();
+
+    // 原始匯出檔中大量紀錄停在約 180 字。本版不捏造遺失文字，改以來源狀態清楚標示。
+    function sourceStatus(item) {
+      const core = item.content.replace(/\n?─{10,}\s*$/u, '').trim();
+      return core.length <= 230 ? 'fragment' : 'full';
+    }
+
+    function recoveredTitle(item) {
+      if (!/^2026\//.test(item.title)) return item.title;
+      const lines = item.content.replace(/^2026\/[^\n]+\n+/u, '').split('\n')
+        .map(s => s.replace(/^\[記事本\]\s*/u, '').replace(/^["「]+|["」]+$/g, '').trim())
+        .filter(s => s && !/^─+$/.test(s));
+      const candidate = lines.find(s => s.length >= 5) || item.title;
+      return candidate.length > 54 ? candidate.slice(0, 54) + '…' : candidate;
+    }
+
+    const completionThemes = {
+      '班導班務': ['建立安全、清楚、可預測的班級文化', '規則共同確認 → 示範 → 練習 → 回饋 → 修正', '觀察準時率、任務完成率、互助行為與衝突修復速度'],
+      '行為指南': ['把抽象品格轉成每天可觀察的行動', '說明期待 → 給正例 → 當場練習 → 自我檢核', '每週選一項行為實踐並記錄具體證據'],
+      '學習策略': ['把努力轉成可重複、可追蹤的學習流程', '設定目標 → 拆小任務 → 主動輸出 → 即時回饋 → 間隔複習', '以完成率、錯誤修正率與能否說明方法評估'],
+      '班會講稿': ['建立責任、尊重與成長的共同語言', '開場連結 → 核心價值 → 具體期待 → 學生承諾 → 收尾行動', '班會後讓每位學生寫下一項本週行動'],
+      '正向勵志': ['把鼓勵落實為能被看見的選擇與習慣', '看見優點 → 說明影響 → 提出下一步 → 持續回饋', '避免討好權威，重點是建立可靠、尊重與合作能力'],
+      '英文解題': ['把錯題轉成可重用的判斷規律', '辨識題型 → 圈訊號 → 說出依據 → 排除干擾 → 驗證答案', '每題留下「我漏看什麼」與一條 If–Then 規則'],
+      '英文詞彙文法': ['從背規則升級為理解句子結構與語境', '辨識主幹 → 標記功能 → 對比例句 → 改寫輸出 → 立即訂正', '能自己造句並解釋選擇，才算真正掌握'],
+      '心理成熟': ['降低情緒耗能，提升自我覺察與選擇能力', '停一下 → 說出感受 → 找出需求 → 選擇行動 → 回看結果', '不壓抑情緒，也不讓情緒代替決策'],
+      '資源連結': ['把連結轉成有目的、有後續的學習入口', '先說明用途與隱私界線，再完成填寫或閱讀', '完成後整理三點發現與一項下一步行動'],
+      '自主學習': ['讓學生從等待答案轉為主動測試與更新', '先預測 → 再作答 → 找誤差 → 修正模型 → 換題驗證', '以能否遷移到新題目判斷是否學會']
+    };
+
+    function buildCompletion(item) {
+      if (sourceStatus(item) !== 'fragment') return '';
+      const title = recoveredTitle(item);
+      const theme = completionThemes[item.category] || completionThemes['學習策略'];
+      return `\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n【AI 增建完成版｜依原始主題續寫，非原文復原】\n\n主題：${title}\n\n一、核心目的\n${theme[0]}。內容設計以「學生看得懂、老師能執行、結果可觀察」為原則。\n\n二、完整實施流程\n1. 先用一句話說明今天要解決的問題。\n2. 提供一個正例與一個反例，讓學生辨認差異。\n3. 把大任務拆成 3～5 個可在課堂完成的小步驟。\n4. 學生先獨立思考，再兩人互說，最後全班分享。\n5. 老師針對方法給即時回饋，不只判斷對錯。\n6. 學生依回饋立刻修正一次，形成新的成功經驗。\n7. 下課前用一句話寫下「我學會了什麼、下一步要做什麼」。\n\n三、操作模型\n${theme[1]}。\n\n四、教師引導語\n• 先不用追求完美，請完成第一小步。\n• 告訴我你的判斷依據，而不只是答案。\n• 錯誤不是扣分資料，而是下一次改進的導航。\n• 如果卡住，請指出卡在哪一步，我們一起拆小。\n• 今天的進步，要能轉成明天仍然做得到的習慣。\n\n五、學生行動清單\n□ 我知道本次任務的目標。\n□ 我能說出一個具體做法。\n□ 我完成了一次實際練習。\n□ 我根據回饋修改過。\n□ 我能把方法教給同學。\n□ 我已寫下下一步行動。\n\n六、成效檢核\n${theme[2]}。建議一週後再次檢查，確認學生是否能在沒有提醒的情況下重複使用。\n\n七、延伸應用\n可改編為 A4 海報、班會講稿、學習單、兩人對話、LINE 班群提醒或每週自評表。保留核心原則，依學生程度縮短語句與調整任務難度。`;
+    }
+
+    function displayContent(item) { return item.content + buildCompletion(item); }
+
+    const quality = allData.reduce((a, item) => { a[sourceStatus(item)]++; return a; }, {full:0, fragment:0});
+    document.getElementById('sourceChars').textContent = Math.round(allData.reduce((n,d)=>n+displayContent(d).length,0)/1000) + 'K';
+    document.getElementById('qualityCount').textContent = `${quality.full} / ${quality.fragment}`;
     
     // 建立分類按鈕
     const cats = {};
@@ -252,10 +336,11 @@
       if (btn) btn.classList.add('active');
       else document.querySelector('[data-cat="' + cat + '"]')?.classList.add('active');
       
-      render(currentCat === 'all' ? allData : allData.filter(d => d.category === cat));
+      applyFilters();
     }
     
     function render(items) {
+      currentItems = items;
       const grid = document.getElementById('grid');
       grid.innerHTML = '';
       
@@ -265,31 +350,43 @@
         return;
       }
       
-      document.getElementById('info').textContent = `顯示 ${items.length} 條資料`;
+      const fragmentCount = items.filter(i => sourceStatus(i) === 'fragment').length;
+      document.getElementById('info').textContent = `顯示 ${items.length} 條資料｜原始較完整 ${items.length-fragmentCount}｜AI 增建完成 ${fragmentCount}`;
       
       items.forEach(item => {
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = 'card' + (openIds.has(item.id) ? ' open' : '');
         
-        const content = item.content
+        const content = displayContent(item)
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;');
         
         card.innerHTML = `
           <div class="card-head">
             <div class="card-id">【${item.id}】</div>
-            <div class="card-title">${escapeHTML(item.title)}</div>
+            <div class="card-title">${escapeHTML(recoveredTitle(item))}</div>
             <div class="card-meta">
               <span>${item.date}</span>
               <span class="card-cat">${item.category}</span>
             </div>
+            <span class="source-badge ${sourceStatus(item)}">${sourceStatus(item) === 'full' ? '✓ 原始較完整' : '✦ AI 增建完成'}</span>
           </div>
           <div class="card-body">
             <div class="content">${content}</div>
+            <div class="card-actions"><button class="read-btn">專注閱讀</button><button class="copy-btn">複製內容</button></div>
           </div>
         `;
         
-        card.addEventListener('click', () => card.classList.toggle('open'));
+        card.querySelector('.card-head').addEventListener('click', () => {
+          card.classList.toggle('open');
+          card.classList.contains('open') ? openIds.add(item.id) : openIds.delete(item.id);
+        });
+        card.querySelector('.read-btn').addEventListener('click', (e) => { e.stopPropagation(); openReader(item); });
+        card.querySelector('.copy-btn').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const ok = await robustCopy(displayContent(item));
+          e.currentTarget.textContent = ok ? '✓ 已複製，可直接貼上' : '請使用「專注閱讀」全選文字';
+        });
         grid.appendChild(card);
       });
     }
@@ -301,19 +398,74 @@
     }
     
     // 搜尋
-    document.getElementById('search').addEventListener('input', (e) => {
-      const q = e.target.value.toLowerCase();
+    function applyFilters() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
       const filtered = allData.filter(item =>
+        (currentCat === 'all' || item.category === currentCat) &&
+        (status === 'all' || sourceStatus(item) === status) &&
+        (
         item.id.toString().includes(q) ||
-        item.title.toLowerCase().includes(q) ||
+        recoveredTitle(item).toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q) ||
-        item.content.toLowerCase().includes(q)
+        displayContent(item).toLowerCase().includes(q)
+        )
       );
       render(filtered);
+    }
+    document.getElementById('search').addEventListener('input', applyFilters);
+    document.getElementById('statusFilter').addEventListener('change', applyFilters);
+
+    const reader = document.getElementById('reader');
+    async function robustCopy(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch (_) {
+        const area = document.createElement('textarea');
+        area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+        document.body.appendChild(area); area.focus(); area.select();
+        const ok = document.execCommand('copy'); area.remove(); return ok;
+      }
+    }
+    function openReader(item) {
+      document.getElementById('readerTitle').textContent = recoveredTitle(item);
+      document.getElementById('readerMeta').textContent = `【${item.id}】${item.date}｜${item.author}｜${item.category}｜${displayContent(item).length} 字元`;
+      document.getElementById('readerContent').value = displayContent(item);
+      document.getElementById('copyStatus').textContent = '內容會保留在視窗中；可按 Ctrl+A、Ctrl+C，或使用下方按鈕。';
+      document.getElementById('readerNotice').hidden = sourceStatus(item) !== 'fragment';
+      reader.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeReader() { reader.classList.remove('open'); document.body.style.overflow = ''; }
+    document.getElementById('readerSelect').addEventListener('click', () => {
+      const area = document.getElementById('readerContent'); area.focus(); area.select();
+      document.getElementById('copyStatus').textContent = '✓ 已全選，請按 Ctrl+C 複製。';
+    });
+    document.getElementById('readerCopy').addEventListener('click', async () => {
+      const area = document.getElementById('readerContent');
+      const ok = await robustCopy(area.value);
+      document.getElementById('copyStatus').textContent = ok ? '✓ 已複製完成，內容會繼續保留。' : '瀏覽器禁止自動複製；文字已全選，請按 Ctrl+C。';
+      if (!ok) { area.focus(); area.select(); }
+    });
+    document.getElementById('readerClose').addEventListener('click', closeReader);
+    reader.addEventListener('click', e => { if (e.target === reader) closeReader(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReader(); });
+
+    document.getElementById('expandAll').addEventListener('click', () => {
+      currentItems.forEach(item => openIds.add(item.id));
+      document.querySelectorAll('.card').forEach(c => c.classList.add('open'));
+    });
+    document.getElementById('collapseAll').addEventListener('click', () => {
+      openIds.clear();
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('open'));
+    });
+    document.getElementById('exportJson').addEventListener('click', () => {
+      const exportItems = currentItems.map(item => ({...item, recoveredTitle: recoveredTitle(item), sourceStatus: sourceStatus(item), completeContent: displayContent(item)}));
+      const blob = new Blob([JSON.stringify(exportItems, null, 2)], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'class-management-data.json'; a.click(); URL.revokeObjectURL(a.href);
     });
     
     // 初始化
-    render(allData);
+    applyFilters();
   </script>
 </body>
 </html>
