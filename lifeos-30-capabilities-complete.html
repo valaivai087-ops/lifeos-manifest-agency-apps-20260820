@@ -544,5 +544,88 @@
             console.log(`✅ 完成 - 已加載${abilities.length}個能力`);
         });
     </script>
+
+<!-- LifeOS 臉書圖文：每頁一篇，八段手法 -->
+<style>
+#lfbOpen{position:fixed;right:16px;bottom:16px;z-index:2147483000;font:600 16px/1 system-ui,"Microsoft JhengHei",sans-serif;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:#1f5f4c;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#lfb{position:fixed;inset:0;z-index:2147483001;display:none;background:rgba(10,20,16,.55)}
+#lfb.on{display:block}
+#lfb .lfb-box{position:absolute;inset:16px;max-width:980px;margin:auto;background:#fffdf8;color:#1d2b26;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;font:17px/1.85 system-ui,"Microsoft JhengHei",sans-serif;text-align:left}
+#lfb .lfb-head{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid #e3e6df;flex-wrap:wrap}
+#lfb .lfb-head b{font-size:17px;margin-right:auto}
+#lfb input{flex:1 1 220px;min-height:44px;padding:8px 12px;border:1px solid #cfd8d0;border-radius:8px;font:inherit;font-size:15px;background:#fff;color:#1d2b26}
+#lfb button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid #1f5f4c;background:#fff;color:#1f5f4c;cursor:pointer;line-height:1.3}
+#lfb button.pri{background:#1f5f4c;color:#fff}
+#lfb .lfb-main{display:grid;grid-template-columns:240px 1fr;min-height:0;flex:1}
+#lfb .lfb-list{overflow:auto;border-right:1px solid #e3e6df;padding:8px}
+#lfb .lfb-list button{display:block;width:100%;text-align:left;margin-bottom:6px;border-color:#e3e6df;color:#1d2b26;font-size:14px}
+#lfb .lfb-list button.cur{border-color:#1f5f4c;background:#e8f1ec;font-weight:600}
+#lfb .lfb-list small{display:block;color:#6a7a72;font-size:12px}
+#lfb .lfb-post{overflow:auto;padding:20px 26px 30px}
+#lfb .lfb-eye{color:#1f5f4c;font-size:13px;font-weight:700;letter-spacing:1px}
+#lfb h2{font-size:25px;line-height:1.45;margin:4px 0 2px;color:#17352b}
+#lfb .lfb-meta{color:#6a7a72;font-size:14px;margin-bottom:14px}
+#lfb .lfb-part{margin:0 0 16px}
+#lfb .lfb-part p{margin:0}
+#lfb .lfb-tag{display:inline-block;font-size:12px;color:#1f5f4c;border:1px solid #1f5f4c;border-radius:4px;padding:0 7px;line-height:1.6;margin-bottom:3px}
+#lfb .notag .lfb-tag{display:none}
+#lfb .lfb-tags{color:#1f5f4c;margin-bottom:14px}
+#lfb .lfb-act{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#lfb .lfb-st{color:#1f5f4c;font-size:14px}
+#lfb .lfb-qs{display:grid;gap:10px;margin:4px 0 16px}
+#lfb .lfb-q{background:#f3f7f1;border-left:4px solid #1f5f4c;border-radius:6px;padding:10px 14px}
+#lfb .lfb-q.act{background:#fbf5e8;border-left-color:#a86a12}
+#lfb .lfb-q small{display:block;font-size:12px;font-weight:700;color:#1f5f4c;letter-spacing:1px}
+#lfb .lfb-q.act small{color:#a86a12}
+#lfb .lfb-q b{display:block;font-size:17px;line-height:1.7}
+#lfb .lfb-q i{display:block;font-style:normal;color:#4b5a53;font-size:15px;line-height:1.6;font-family:Georgia,"Times New Roman",serif}
+@media(max-width:720px){#lfb .lfb-box{inset:0;border-radius:0}#lfb .lfb-main{grid-template-columns:1fr;grid-template-rows:auto 1fr}#lfb .lfb-list{display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid #e3e6df}#lfb .lfb-list button{flex:0 0 auto;width:auto;margin:0}#lfb .lfb-post{padding:16px}}
+</style>
+<button id="lfbOpen" type="button" aria-haspopup="dialog">臉書圖文</button>
+<div id="lfb" role="dialog" aria-modal="true" aria-label="每頁臉書圖文">
+<div class="lfb-box">
+<div class="lfb-head"><b>每頁臉書圖文｜LifeOS 30大人生能力</b><input type="search" id="lfbQ" placeholder="搜尋圖文…" aria-label="搜尋圖文"><button type="button" id="lfbClose">關閉</button></div>
+<div class="lfb-main"><nav class="lfb-list" id="lfbList" aria-label="頁面"></nav><article class="lfb-post" id="lfbPost"></article></div>
+</div></div>
+<script>
+(function(){
+var TAG=['情境衝突','反問句','哲學命題','對比句','排比句','認知翻轉','層層遞進','詩性收束'];
+var P=[{"page": "快速瀏覽｜30 個能力節點", "t": "人生需要的能力很多，但它們都連成一張網", "tags": "#30大人生能力 #能力網絡 #從閱讀到智慧 #LifeOS", "s": ["他是一位很會寫程式的工程師，可是升上主管後，他突然覺得自己什麼都不會：不會表達，不會帶人，不會談判，也不會在會議上做決定。他很焦慮，覺得自己需要從頭學起。後來一位前輩幫他看了一張能力地圖，告訴他：「你的思考能力、結構化能力和診斷能力都很強，你只是還沒把它們，連到表達和領導上。」他第一次發現，自己不是從零開始，而是要把已經有的能力，接上新的地方。", "如果人生需要那麼多能力，我們要從哪裡開始學？如果我們缺了某一種能力，是不是就代表我們要從頭來過？我們常常覺得自己不夠好，可是，有沒有可能，我們已經擁有很多能力，只是還沒看見它們之間的關係？", "這個 APP 列出了三十個人生能力節點：閱讀、理解、提問、思考、結構化、資訊整合、學習、記憶、英文、AI、寫作、表達、溝通、教學、診斷、決策、執行、時間管理、健康管理、情緒管理、財務、商業、創造、領導、社群經營、研究、系統設計、模型更新、人生導航，以及智慧生成。它們不是三十個獨立的科目，而是一張彼此相連的網：知識變成能力，能力變成成果，成果變成智慧，智慧再回頭更新整個系統。", "單點的看法說：「我不會表達，所以我要從零開始學表達。」網絡的看法說：「我有很好的思考和結構化能力，我可以把它們用在表達上。」一個只看見自己缺的，一個看見自己有的；一個把每一項能力都當成新的負擔，一個把新的能力接在舊的能力上；一個越學越累，一個越學越快。", "閱讀連著理解，理解連著提問；提問連著思考，思考連著結構化；結構化連著寫作，寫作連著表達；表達連著溝通，溝通連著教學；教學又回頭，讓你的理解更深。每一條線，都是一條讓你的能力互相加乘的路。", "我們以為成長是一項一項地把能力學完，其實成長更像是把能力一條一條地連起來。最深的翻轉是：你已經擁有的能力，比你以為的更多；你缺的，常常不是新的能力，而是讓舊的能力，用到新的地方的那一座橋。", "這週，從三十個能力裡，圈出你最強的三個，和最想加強的三個。然後想一想：我最強的那三個，可以怎麼幫助我最想加強的那三個？例如：用你很強的寫作能力，先把想說的話寫下來，再練習表達。第一次畫這張網，你可能會覺得很亂；可是畫完之後，你會看見一條，原本看不見的成長之路。", "一張漁網之所以能捕到魚，不是因為某一條線特別粗，而是因為每一條線都牢牢地連在一起。願你看見自己生命裡的那張能力之網；願你不再只盯著那幾個破洞，也看見那些已經很牢固的結；願你把一條條線連起來，織出一張能接住更多可能的網。"], "q": [["你缺的常常不是新能力，而是讓舊能力用到新地方的那座橋。", "What you lack is often not a new skill, but a bridge for old skills to reach new places."], ["圈出最強的三個能力，想想它們能怎麼幫你最弱的三個。", "Circle your three strongest abilities, and think how they can help your three weakest."]]}, {"page": "完整詳解｜能力本質 × 為什麼重要 × 診斷問題", "t": "閱讀不是把文字看完，而是從資訊中建立可以使用的模型", "tags": "#能力本質 #診斷問題 #舊模式新模式 #LifeOS", "s": ["她一年讀了五十本書，在社群上分享書單，大家都說她很愛讀書。可是有一天，一位朋友問她：「妳讀過的書裡，哪一本改變了妳的某一個習慣？」她想了很久，竟然想不出來。那天晚上，她翻開這個 APP 的閱讀能力頁，看到第一句話：「閱讀不是把文字看完。閱讀是從資訊中建立可使用的模型。」她愣住了，好像有人一下子，看穿了她這一年的忙碌。", "如果我們每天都在使用某種能力，為什麼很少停下來，問問它的本質到底是什麼？如果我們以為自己很會某件事，有沒有可能，我們一直在做的，只是那件事的表面？一種能力真正的樣子，和我們以為的樣子，會不會其實差得很遠？", "這個 APP 的完整詳解頁，替每一項能力寫下了幾個層次：能力的本質、為什麼重要、舊模式與新模式的對比、四個診斷問題、一個實踐任務、推薦工具，以及相關的能力。以閱讀為例，它的診斷問題是：你看完一本書，能用一句話說出核心概念嗎？你能區分作者的觀點、證據和假設嗎？你能找到書中沒有回答、卻很重要的問題嗎？你能把書的知識應用到生活中嗎？", "舊模式的閱讀說：「我讀完了。」新模式的閱讀說：「我知道這本書的核心觀點、關鍵證據、我的質疑，以及可以應用的地方。」舊模式的寫作說：「我寫了很多字。」新模式的寫作說：「我讓讀的人看懂了一件事。」舊模式的決策說：「我做了選擇。」新模式的決策說：「我說得出我為什麼這樣選。」", "問一問閱讀的本質，你會讀得更深；問一問表達的本質，你會說得更清楚；問一問學習的本質，你會學得更快；問一問領導的本質，你會帶得更好；問一問健康管理的本質，你會照顧得更長久。每一項能力，都值得你停下來，重新問一次：它真正的樣子，是什麼？", "我們以為熟悉一種能力，就代表我們懂它；其實很多時候，我們只是熟悉它的動作，卻忘了它的目的。最深的翻轉是：當你看清楚一項能力的本質，你的努力方向就會改變。你不再追求讀得多，而是讀得深；不再追求說得多，而是說得清楚；不再追求忙得多，而是做得有效。", "這週，選一項你每天都在用的能力，例如閱讀、溝通或時間管理，回答這個 APP 的四個診斷問題，誠實地替自己打分數。然後寫下：這項能力的舊模式是什麼？新模式是什麼？我可以做一件什麼事，往新模式靠近一步？第一次回答，你可能會發現自己沒有想像中那麼好；可是正是那份誠實，讓你知道，接下來該往哪裡走。", "挖井的人，如果只在地表挖一個個淺淺的坑，永遠挖不到水；只有在一個地方往下深挖，水才會湧出來。願你在每一項能力上，都願意往下多挖一點；願你看清楚它真正的本質；願你在深處，找到那一股能夠長久滋養你的泉水。"], "q": [["閱讀不是把文字看完，而是從資訊中建立可以使用的模型。", "Reading isn't finishing the words; it's building models you can use."], ["選一項每天在用的能力，回答它的四個診斷問題。", "Pick one ability you use daily and answer its four diagnostic questions."]]}, {"page": "實踐指南｜30 個實踐任務 × 推薦工具", "t": "能力不是讀出來的，是一次一次做出來的", "tags": "#實踐任務 #能力養成 #推薦工具 #LifeOS", "s": ["他看完了這個 APP 裡全部三十個能力的介紹，覺得每一個都很有道理，也很想全部都練起來。可是一週過去，他什麼都沒做。後來他換了一個方式：只選一個實踐任務，每天做一次。他選的是閱讀能力的任務：讀完每一章後，用三分鐘寫下核心觀點、關鍵證據、自己的質疑和可應用的場景。一個月後，他第一次覺得，讀書不只是讀書，而是在替自己累積一份真正的能力。", "如果我們知道了那麼多能力的道理，為什麼生活還是沒有改變？如果每一個能力都很重要，我們要怎麼開始，才不會被壓垮？我們以為學習能力，是要先理解得很透徹；可是，有沒有可能，能力其實是在一次一次的實踐裡，才慢慢長出來的？", "這個 APP 的實踐指南頁，替三十項能力各設計了一個實踐任務，並推薦了一百二十個工具。它的精神是：知識要變成能力，就必須經過行動；行動要變成習慣，就必須重複；重複要變成成果，就必須有回饋；成果要變成智慧，就必須回頭整理。知識、能力、成果、智慧、更新、再生成，是一條完整的路。", "只讀不做的人說：「我已經知道這個能力了。」實踐的人說：「我今天又做了一次這個任務。」一個累積了很多知識，一個累積了很多經驗；一個在想像中變強，一個在現實中變強；一個想要一次學會三十種能力，一個一次只練好一種。", "讀完一章，寫下四個重點，練的是閱讀能力；每天問一個好問題，練的是提問能力；把一件複雜的事畫成一張圖，練的是結構化能力；每週寫一段文字，練的是寫作能力；把學到的東西教給一個人，練的是教學能力；每天睡前回顧一個決定，練的是決策能力。每一個任務都很小，卻都在替你，蓋一塊能力的磚。", "我們以為要先準備好，才能開始練習；其實是在練習裡，才慢慢準備好的。最深的翻轉是：能力不是看完說明書就會的東西，就像沒有人看完游泳的書就會游泳。你必須下水，必須嗆幾口水，必須一次一次地划，身體才會記住。實踐，就是讓知識，從腦袋走進身體的那一座橋。", "這週，只從三十個實踐任務裡選一個，每天做一次，持續三十天。準備一個你喜歡的工具，可能是一本筆記本、一個記憶卡應用程式，或一張心智圖。第一週，你會覺得有點刻意；第二週，你開始習慣；三十天後，你會發現，這項能力已經不再只是一個名詞，而是你每天都在用的，真實的力量。", "蓋房子的人，不會因為看了一百張設計圖就住進新家；他要一塊一塊地搬磚，一層一層地往上蓋。願你不再只是收集設計圖；願你每天都搬一塊屬於自己的磚；願你在某一天抬起頭，看見一棟由你親手蓋起來、能夠遮風避雨的能力之屋。"], "q": [["能力不是讀出來的，是一次一次做出來的。", "Abilities aren't read into being; they're built one practice at a time."], ["只選一個實踐任務，連續做三十天。", "Choose just one practice task and do it for thirty days."]]}];
+var cur=0,hide=false;
+function g(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var QL=[['心靈雞湯｜Soul Soup',''],['激勵｜Motivation','act']];
+function qtext(p){return p.q?'\n\n'+p.q.map(function(x,k){return '【'+QL[k][0]+'】\n'+x[0]+'\n'+x[1]}).join('\n\n'):''}
+function qhtml(p){return p.q?'<div class="lfb-qs">'+p.q.map(function(x,k){return '<div class="lfb-q '+QL[k][1]+'"><small>'+QL[k][0]+'</small><b>'+esc(x[0])+'</b><i lang="en">'+esc(x[1])+'</i></div>'}).join('')+'</div>':''}
+function text(p){return '【'+p.t+'】\n\n'+p.s.join('\n\n')+qtext(p)+'\n\n'+p.tags}
+function list(){
+  var q=g('lfbQ').value.trim().toLowerCase();
+  g('lfbList').innerHTML=P.map(function(p,i){
+    if(q&&(p.page+' '+text(p)).toLowerCase().indexOf(q)<0)return '';
+    return '<button type="button" data-i="'+i+'" class="'+(i===cur?'cur':'')+'"><small>第 '+(i+1)+' 頁｜'+esc(p.page)+'</small>'+esc(p.t)+'</button>';
+  }).join('')||'<p style="padding:8px;font-size:14px">沒有符合的圖文</p>';
+}
+function show(i){
+  cur=i;var p=P[i];
+  g('lfbPost').innerHTML='<div class="lfb-eye">第 '+(i+1)+' / '+P.length+' 頁｜'+esc(p.page)+'</div><h2>'+esc(p.t)+'</h2><div class="lfb-meta">約 '+p.s.join('').replace(/\s/g,'').length+' 字 · 八種手法 · 文中情境為示例</div><div id="lfbBody" class="'+(hide?'notag':'')+'">'+p.s.map(function(x,k){return '<div class="lfb-part"><span class="lfb-tag">'+TAG[k]+'</span><p>'+esc(x)+'</p></div>'}).join('')+'</div>'+qhtml(p)+'<div class="lfb-tags">'+esc(p.tags)+'</div><div class="lfb-act"><button type="button" class="pri" id="lfbCopy">複製貼文</button><button type="button" id="lfbHide">'+(hide?'顯示':'隱藏')+'手法標籤</button><span class="lfb-st" id="lfbSt" role="status"></span></div>';
+  g('lfbPost').scrollTop=0;list();
+}
+function copy(){
+  var t=text(P[cur]),st=g('lfbSt');
+  function fall(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();st.textContent=ok?'已複製，可直接貼到臉書。':'無法自動複製，請手動選取內文。'}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){st.textContent='已複製，可直接貼到臉書。'},fall)}else fall();
+}
+g('lfbOpen').onclick=function(){g('lfb').classList.add('on');show(cur);g('lfbQ').focus()};
+g('lfbClose').onclick=function(){g('lfb').classList.remove('on');g('lfbOpen').focus()};
+g('lfb').addEventListener('click',function(e){
+  if(e.target===g('lfb'))g('lfbClose').onclick();
+  var b=e.target.closest&&e.target.closest('[data-i]');if(b)show(+b.getAttribute('data-i'));
+  if(e.target.id==='lfbCopy')copy();
+  if(e.target.id==='lfbHide'){hide=!hide;show(cur)}
+});
+g('lfbQ').addEventListener('input',list);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&g('lfb').classList.contains('on'))g('lfbClose').onclick()});
+})();
+</script>
 </body>
 </html>

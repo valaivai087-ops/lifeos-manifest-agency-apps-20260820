@@ -1250,5 +1250,88 @@ function speak(text) {
     window.speechSynthesis.speak(utterance);
 }
 </script>
+
+<!-- LifeOS 臉書圖文：每頁一篇，八段手法 -->
+<style>
+#lfbOpen{position:fixed;right:16px;bottom:16px;z-index:2147483000;font:600 16px/1 system-ui,"Microsoft JhengHei",sans-serif;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:#1f5f4c;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#lfb{position:fixed;inset:0;z-index:2147483001;display:none;background:rgba(10,20,16,.55)}
+#lfb.on{display:block}
+#lfb .lfb-box{position:absolute;inset:16px;max-width:980px;margin:auto;background:#fffdf8;color:#1d2b26;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;font:17px/1.85 system-ui,"Microsoft JhengHei",sans-serif;text-align:left}
+#lfb .lfb-head{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid #e3e6df;flex-wrap:wrap}
+#lfb .lfb-head b{font-size:17px;margin-right:auto}
+#lfb input{flex:1 1 220px;min-height:44px;padding:8px 12px;border:1px solid #cfd8d0;border-radius:8px;font:inherit;font-size:15px;background:#fff;color:#1d2b26}
+#lfb button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid #1f5f4c;background:#fff;color:#1f5f4c;cursor:pointer;line-height:1.3}
+#lfb button.pri{background:#1f5f4c;color:#fff}
+#lfb .lfb-main{display:grid;grid-template-columns:240px 1fr;min-height:0;flex:1}
+#lfb .lfb-list{overflow:auto;border-right:1px solid #e3e6df;padding:8px}
+#lfb .lfb-list button{display:block;width:100%;text-align:left;margin-bottom:6px;border-color:#e3e6df;color:#1d2b26;font-size:14px}
+#lfb .lfb-list button.cur{border-color:#1f5f4c;background:#e8f1ec;font-weight:600}
+#lfb .lfb-list small{display:block;color:#6a7a72;font-size:12px}
+#lfb .lfb-post{overflow:auto;padding:20px 26px 30px}
+#lfb .lfb-eye{color:#1f5f4c;font-size:13px;font-weight:700;letter-spacing:1px}
+#lfb h2{font-size:25px;line-height:1.45;margin:4px 0 2px;color:#17352b}
+#lfb .lfb-meta{color:#6a7a72;font-size:14px;margin-bottom:14px}
+#lfb .lfb-part{margin:0 0 16px}
+#lfb .lfb-part p{margin:0}
+#lfb .lfb-tag{display:inline-block;font-size:12px;color:#1f5f4c;border:1px solid #1f5f4c;border-radius:4px;padding:0 7px;line-height:1.6;margin-bottom:3px}
+#lfb .notag .lfb-tag{display:none}
+#lfb .lfb-tags{color:#1f5f4c;margin-bottom:14px}
+#lfb .lfb-act{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#lfb .lfb-st{color:#1f5f4c;font-size:14px}
+#lfb .lfb-qs{display:grid;gap:10px;margin:4px 0 16px}
+#lfb .lfb-q{background:#f3f7f1;border-left:4px solid #1f5f4c;border-radius:6px;padding:10px 14px}
+#lfb .lfb-q.act{background:#fbf5e8;border-left-color:#a86a12}
+#lfb .lfb-q small{display:block;font-size:12px;font-weight:700;color:#1f5f4c;letter-spacing:1px}
+#lfb .lfb-q.act small{color:#a86a12}
+#lfb .lfb-q b{display:block;font-size:17px;line-height:1.7}
+#lfb .lfb-q i{display:block;font-style:normal;color:#4b5a53;font-size:15px;line-height:1.6;font-family:Georgia,"Times New Roman",serif}
+@media(max-width:720px){#lfb .lfb-box{inset:0;border-radius:0}#lfb .lfb-main{grid-template-columns:1fr;grid-template-rows:auto 1fr}#lfb .lfb-list{display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid #e3e6df}#lfb .lfb-list button{flex:0 0 auto;width:auto;margin:0}#lfb .lfb-post{padding:16px}}
+</style>
+<button id="lfbOpen" type="button" aria-haspopup="dialog">臉書圖文</button>
+<div id="lfb" role="dialog" aria-modal="true" aria-label="每頁臉書圖文">
+<div class="lfb-box">
+<div class="lfb-head"><b>每頁臉書圖文｜Prediction Error 完整系統</b><input type="search" id="lfbQ" placeholder="搜尋圖文…" aria-label="搜尋圖文"><button type="button" id="lfbClose">關閉</button></div>
+<div class="lfb-main"><nav class="lfb-list" id="lfbList" aria-label="頁面"></nav><article class="lfb-post" id="lfbPost"></article></div>
+</div></div>
+<script>
+(function(){
+var TAG=['情境衝突','反問句','哲學命題','對比句','排比句','認知翻轉','層層遞進','詩性收束'];
+var P=[{"page": "核心概念｜Prediction Error 循環系統（30 步）", "t": "從「出錯」到「智慧」，中間隔著三十個台階", "tags": "#預測誤差 #循環系統 #從出錯到智慧 #LifeOS", "s": ["兩個新手爸媽，同樣遇到寶寶半夜一直哭。第一對爸媽很慌，抱著寶寶在家裡繞了兩個小時，第二天又是同樣的情況，他們只能互相埋怨。第二對爸媽也很慌，可是他們開始記錄：寶寶幾點哭、哭之前吃了什麼、室溫幾度、換了尿布沒有。一週後，他們發現寶寶總是在房間太熱的時候哭。調低了溫度，寶寶睡得安穩多了。兩對爸媽遇到的錯誤一樣，走出來的路，卻完全不同。", "如果每個人都會出錯，為什麼有些人越錯越聰明，有些人卻一直在同一個地方跌倒？如果錯誤本身沒有好壞，那到底是什麼，決定了我們能不能從錯誤裡長出智慧？出錯之後的那一段路，我們真的有好好走過嗎？", "這個 APP 把從出錯到智慧的過程，拆成三十個步驟：從真實世界發生事件、產生資料、看見模式、建立模型、做出預測和決策、執行行動、得到結果與回饋，然後發現預測和現實的落差。接著才是真正的分水嶺：判斷這是訊號還是雜訊、診斷錯誤的來源、拆解變數、理解機制、找瓶頸、找關鍵節點、形成新假設、做最小實驗、決定更新幅度、更新模型與策略、重新測試，最後讓能力形成、遷移，智慧湧現。", "只停在錯誤的人說：「我又搞砸了。」走完循環的人說：「這次的落差在哪裡？是雜訊，還是值得更新的訊號？」一個在第十步就停下來自責，一個繼續往下走二十步；一個讓錯誤成為終點，一個讓錯誤成為起點；一個越錯越怕，一個越錯越準。", "發現落差，是第一步；分辨訊號與雜訊，讓你不會因為一次偶然就推翻一切；診斷錯誤的來源，讓你知道錯在哪一層；找到瓶頸與關鍵節點，讓你把力氣放在對的地方；做最小實驗，讓你安全地驗證新想法；重新測試，讓你確定真的變好了；最後，那些一次一次的修正，會慢慢長成你身上的能力和智慧。", "我們以為智慧是讀很多書、經歷很多事就會自然得到的東西；其實智慧，是在每一次出錯之後，願意把那段修正的路，一步一步走完的人，才會慢慢擁有的。最深的翻轉是：大部分人停在發現錯誤的那一刻，真正的成長，卻發生在那之後。你願意多走一步，就比昨天的自己多長一點智慧。", "這週，選一件最近出錯的事，不要急著自責，試著往下走五步：這個落差是一次偶然，還是一再發生？錯在哪一層？哪個因素影響最大？我的新假設是什麼？我可以怎麼用一個小實驗測試它？第一次走，你會覺得很慢；走幾次之後，你會發現，自己不再那麼害怕出錯了，因為你知道，錯誤只是你下一段學習的開始。", "登山的人不會因為走錯了一條岔路，就放棄整座山；他會停下來看看地圖，找到正確的方向，然後繼續往上爬。願你在人生的每一條岔路上，都有一張越來越準的地圖；願你把每一次走錯，都變成下一次的方向；願你一步一步，走上那座叫做智慧的山。"], "q": [["真正的成長，發生在發現錯誤之後的那段路上。", "Real growth happens on the road after you discover a mistake."], ["出錯時別急著自責，先往下多走五步。", "When you make a mistake, don't rush to blame; walk five more steps first."]]}, {"page": "40 種基礎能力｜觀察、系統、決策、優化", "t": "真正厲害的人，不是很少出錯，而是擁有一整套從錯誤裡學習的能力", "tags": "#40種能力 #觀察診斷 #系統思考 #LifeOS", "s": ["公司裡有兩位資深工程師。一位技術非常好，可是每次系統出問題，他總是第一個說「不是我的程式」，然後花很多時間證明自己沒錯。另一位技術也不錯，系統出問題時，他會先問：「我們先確認一下事實，哪些資料是確定的？」然後一個變數一個變數地排除。幾年後，第二位成了團隊的主管。不是因為他從不出錯，而是因為大家都知道，有他在，問題就能被找出來。", "如果能力就是把事情做對，為什麼最被信任的人，常常是最會處理錯誤的人？如果我們只練習把事做好，那遇到做不好的時候呢？我們從小被教了很多知識和技能，可是，有沒有人教過我們，怎麼從錯誤裡學習？", "這個 APP 列出了四十種從錯誤裡學習的基礎能力，分成四組。觀察診斷組：區分事實與解讀、看見細節訊號、辨識雜訊、先確認問題是什麼、拆解變數、辨識模式與因果。系統思考組：看見機制、上下游與瓶頸，找到關鍵節點與槓桿點，把「我覺得」變成「我目前假設」。決策行動組：設計低成本實驗、先做可逆的小測試、控制風險、讀取回饋。優化改進組：調整參數、改善流程、設計環境、配置注意力、比較新舊版本、把經驗抽象成原則。", "只會做事的人說：「我做錯了，我很笨。」擁有學習能力的人說：「我先確認事實，再看看是哪個變數出了問題。」一個把能力看成天分，一個把能力看成可以一個一個練的技能；一個遇到錯誤就慌，一個遇到錯誤就啟動一套流程；一個一直在證明自己，一個一直在提升自己。", "先練事實辨識，你就少一點誤會；再練變數拆解，你就少一點混亂；再練瓶頸辨識，你就少一點白費力氣；再練最小行動，你就少一點拖延；再練回饋讀取，你就少一點重複犯錯；再練抽象化，你就能把一次的經驗，用在一百個地方。四十種能力，不必一次學完，每學會一種，你就多一把工具。", "我們以為能力是一種很難改變的天賦，其實大部分的能力，都是可以被拆解、被練習的小技能。最深的翻轉是：真正讓人長期成長的，不是你已經會多少，而是你有多少方法，可以從還不會的地方學起。四十種能力，就是四十扇通往成長的門。", "這週，從四組能力裡，各選一個你最想練的：例如事實辨識、瓶頸辨識、最小行動、回饋讀取。每天只練一個，在生活裡找一個機會用一次。第一週，你會覺得有點刻意；一個月後，它們開始變成你自然的反應；半年後，你會發現，身邊的人開始在遇到問題時，第一個想來問你。", "木匠的工具箱裡，不會只有一把鎚子；他有鋸子、刨刀、尺、鑿子，每一樣都有它的用處。願你也替自己準備一個豐富的工具箱；願你在每一個問題面前，都能拿出最適合的那一把工具；願你慢慢成為那個，大家遇到困難時，都會想起的可靠的人。"], "q": [["最被信任的人，常常是最會處理錯誤的人。", "The most trusted people are often the best at handling mistakes."], ["每天選一種能力，在生活裡找一個機會用一次。", "Pick one skill each day and find one chance to use it."]]}, {"page": "30 種智慧｜認知、判斷、行動、關係、整合", "t": "智慧不是知道很多，而是知道「我現在還不知道什麼」", "tags": "#30種智慧 #不確定智慧 #機率智慧 #反證智慧 #LifeOS", "s": ["孩子突然變得很少說話，回家就關在房間裡。爸爸很著急，第一個念頭是：「一定是交了壞朋友。」他準備好好地教訓一頓。可是在敲門之前，他想起一句話：資料不足的時候，不要急著製造確定。他先去找老師聊了一下，才知道孩子在學校被選為班級代表，壓力很大，又不知道怎麼開口跟爸爸說。那天晚上，他沒有教訓孩子，而是陪他坐了一個小時。", "如果智慧就是知道答案，為什麼有智慧的人，常常最願意說「我不確定」？如果相信自己的判斷是一種自信，為什麼那些最確定的人，有時候錯得最離譜？我們追求確定，追求答案，可是，有沒有一種智慧，是學會在還不確定的時候，先不要急著下結論？", "這個 APP 整理了三十種智慧。其中幾種特別值得一提：事實智慧，先確認現實，再建立故事；不確定智慧，資料不足時，不急著製造確定；機率智慧，世界上大量的事件，是機率而不是二元；證據智慧，相信的程度，要跟著證據的強度改變；反證智慧，最值得看的資料，有時候是那些反對你的證據。", "急著確定的人說：「一定是這樣。」有智慧的人說：「目前看起來可能是這樣，但我還需要更多資料。」一個把一份證據當成十份，一個知道一份證據只值一份的信心；一個只看支持自己的資料，一個主動去找反證；一個把世界看成非黑即白，一個知道大部分的事，都是百分之幾的可能。", "把「他一定是故意的」換成「他有可能是故意的，也有可能是沒注意」；把「這次一定會失敗」換成「這次成功的機率，大概是多少」；把「我很確定」換成「我有七成的把握」；把「這就是答案」換成「這是目前最好的答案」；把「我早就知道了」換成「這次的結果，告訴了我什麼新的事？」", "我們以為智慧是越來越確定，其實智慧常常是越來越懂得，自己有哪些不確定。最深的翻轉是：承認不知道，不是一種軟弱，而是一種保護。它保護你不要因為太快的判斷，傷害了你在乎的人；也保護你不要因為太過確定，錯過了一個更好的答案。", "這週，每當你想說「一定」的時候，試著在後面加上一個百分比：「我大概有幾成的把握？」然後問自己：有沒有什麼證據，可能證明我是錯的？第一次這樣做，你會覺得很麻煩；一週後，你會發現自己的判斷變得更謹慎、也更準確；一個月後，你身邊的人會覺得，你變得更容易溝通，也更值得信任了。", "老練的漁夫不會說「今天一定會有魚」，他會看看天氣、潮汐和風向，然後說：「今天的機會不錯。」願你也擁有這樣一份溫和的智慧；願你在每一個需要判斷的時候，都記得留一點空間給不確定；願你在越來越懂得自己不知道什麼的同時，也越來越接近真實。"], "q": [["智慧不是知道很多，而是知道自己還不知道什麼。", "Wisdom isn't knowing a lot; it's knowing what you don't know yet."], ["想說「一定」的時候，加上一個百分比。", "When you want to say \"definitely,\" add a percentage instead."]]}, {"page": "12 種誤差類型｜從執行錯到系統錯", "t": "同樣是「失敗」，錯在哪一層，解法就完全不同", "tags": "#12種誤差 #錯誤分層 #找對解法 #LifeOS", "s": ["她照著網路上的食譜做蛋糕，連續失敗了三次：第一次塌了，第二次太乾，第三次外面焦了裡面沒熟。她很沮喪，覺得自己不適合烘焙。後來一位學烘焙的朋友來看她做，才發現：食譜沒有錯，材料也沒有錯，問題是她的烤箱溫度比顯示的高了二十度。她不是不會做蛋糕，她只是錯在一個，她從來沒想過要檢查的地方。", "如果每一次失敗都用同一個方法解決，為什麼有些問題，越努力越解決不了？如果我們不知道自己錯在哪一層，我們的修正，會不會一直都修錯了地方？同樣是「做不好」，背後真的是同一種原因嗎？", "這個 APP 把預測誤差分成十二種類型，從表層到深層，例如：流程錯誤，方法對了，執行錯了，就像配方正確，火候沒掌握好；能力錯誤，知道方法，但能力不足；資源錯誤，策略可行，但資源不夠；環境錯誤，外部條件改變了；模型錯誤，對世界的理解錯了；目標錯誤，連最佳化的目標都選錯了；系統錯誤，每個節點都還好，可是彼此的連結失效了。", "不分層的人說：「我失敗了，我要更努力。」會分層的人說：「這次是流程錯誤，我要改的是執行步驟，不是整個方法。」一個用同一把鑰匙開所有的門，一個知道每一扇門有不同的鎖；一個越努力越挫折，一個修對了地方，一下子就解決了；一個一錯就推翻全部，一個只修正需要修正的那一層。", "如果是流程錯誤，就加檢查點、標準化步驟；如果是能力錯誤，就去訓練那項能力；如果是資源錯誤，就重新配置或調整規模；如果是環境錯誤，就保留核心原則，改變戰術；如果是模型錯誤，就更新你對世界的基本假設；如果是目標錯誤，就重新定義你真正想要的；如果是系統錯誤，就重新設計各個部分之間的連結。", "我們以為解決問題最重要的是努力，其實最重要的是先找對問題在哪一層。最深的翻轉是：很多人一輩子都很努力，卻一直在錯的那一層用力。像那位做蛋糕的人，她需要的不是更多的練習，而是一個溫度計。找到對的那一層，有時候一個很小的改變，就能解決一個困擾你很久的問題。", "這週，選一件反覆失敗的事，問自己一串問題：是執行出錯了嗎？是能力不夠嗎？是資源不足嗎？是環境變了嗎？是我對這件事的理解錯了嗎？是目標本身選錯了嗎？還是各部分之間沒有配合好？找到最可能的那一層，只針對那一層做修正。第一次分層，你可能會分錯；練習幾次之後，你會越來越快找到真正的原因。", "醫生不會給所有咳嗽的病人開同一種藥，因為咳嗽可能是感冒、過敏，也可能是別的原因。願你在面對自己人生的每一個問題時，也像一位細心的醫生；願你先找對病因，再開對藥方；願你不再白白地努力，而是讓每一份力氣，都用在最需要的地方。"], "q": [["同樣是失敗，錯在哪一層，解法就完全不同。", "The same failure needs a different fix depending on which layer went wrong."], ["先找出錯在哪一層，只修正那一層。", "Find which layer went wrong first, and fix only that layer."]]}, {"page": "更新幅度控制｜7 層級別與選擇標準", "t": "不是每一次犯錯，都需要推翻整個人生", "tags": "#更新幅度 #調參數到改系統 #LifeOS", "s": ["他每天早上六點起床運動，可是連續一週都覺得很累，上班沒精神。他立刻下結論：「我不適合運動。」然後整個停掉了。半年後，他的體力更差了。一位教練問他：「你有沒有試過，只是把時間改到六點半？或者把跑步改成快走？」他愣了一下：原來在「繼續硬撐」和「完全放棄」之間，還有那麼多種調整的方式。", "如果每一次不順利，我們都只能選擇「繼續」或「放棄」，那我們是不是錯過了很多中間的可能？如果一個小問題就讓我們推翻全部，我們會不會在一次又一次的重來裡，耗盡了自己？犯了錯之後，到底該改多少？", "這個 APP 把更新的幅度分成七層：第一層，調整參數，方向對，只需要改數值，例如運動時間從六點改到六點半；第二層，改變方法，目標沒錯，但方法失效，例如從跑步改游泳；第三層，改變流程，從手工改系統化；第四層，更新模型，改變對世界的基本假設；第五層，更新目標，從最大化收入改成最大化時間自由；第六層，重構系統；第七層，改變學習方式本身。越往上，風險越高，也越需要謹慎。", "過度更新的人說：「這次不順，我要全部重來。」適度更新的人說：「這次的誤差不大，我先調整一個參數試試看。」一個一遇到挫折就推翻人生，一個先從最小的調整開始；一個讓自己一直在原點，一個讓自己一點一點地往前；一個把小問題變成大危機，一個把大問題拆成小調整。", "誤差小，方向對，就調參數；誤差中等，目標沒錯，就換方法；誤差持續，就改流程；結構性的誤差，就更新模型；一直在優化錯的目標，就更新目標；系統本身不再適應，才考慮重構系統；而最深的那一層，是改變你學習和修正的方式本身，讓未來的每一次更新，都變得更快、更準。", "我們以為改變要夠徹底才有用，其實大部分的時候，最有效的改變，是剛剛好的改變。最深的翻轉是：先從最小的那一層開始試，不行再往上一層；這樣你既不會因為改得太少而停滯，也不會因為改得太多而崩潰。成熟，就是知道什麼時候該調一點點，什麼時候該勇敢地重來。", "這週，選一件最近讓你想放棄的事，先不要放棄，從第一層開始問：能不能只調整一個數字？例如時間、份量、頻率。試一週。如果還是不行，再試第二層：能不能換一個方法？一層一層地往上試。第一次，你可能會驚訝，原來調一個小地方就好了；一個月後，你會發現，自己不再那麼容易放棄，因為你知道，總有一個剛好的調整方式。", "調琴師不會因為一根弦走音，就把整架鋼琴拆掉；他只會輕輕地，把那根弦調回該有的音高。願你在生命走音的時候，也有這樣的耐心；願你先試著調一根弦，再決定要不要換一架琴；願你的人生，在一次次剛剛好的調整裡，奏出越來越和諧的音樂。"], "q": [["不是每一次犯錯，都需要推翻整個人生。", "Not every mistake requires overturning your whole life."], ["想放棄之前，先試著只調整一個數字。", "Before giving up, try adjusting just one number."]]}, {"page": "學習速度平衡｜避免更新太慢與太快", "t": "更新太慢會讓你落伍，更新太快會讓你迷失", "tags": "#學習速度 #訊號與雜訊 #更新節奏 #LifeOS", "s": ["兩位老師面對同一個新時代的學生。第一位老師用了二十年的教法，學生聽不懂、不專心，她說：「現在的孩子就是不認真。」她什麼都沒改。第二位老師則是每看到一個新方法就換，這週用遊戲，下週用影片，再下週又改成分組，學生被換得頭昏眼花。兩位老師都很努力，可是一位更新得太慢，一位更新得太快。", "如果世界一直在變，我們是不是應該一直跟著改變？如果每一次新的資訊出現就改變方向，我們還能堅持什麼？在「一成不變」和「一直在變」之間，有沒有一個剛剛好的節奏？", "這個 APP 提醒我們，學習的速度要平衡，避免兩個極端。更新太慢，是現實已經改變，模型還停留在過去，結果是僵化、落伍、失去競爭力；更新太快，是每一個偶然的變化都當成訊號，結果是方向不停地搖擺，什麼都做不深。最佳的狀態，是重要的訊號出現時，適量地更新；只是雜訊出現時，保持穩定。關鍵，是分辨訊號與雜訊的能力。", "更新太慢的人說：「以前都這樣做，現在也這樣做。」更新太快的人說：「聽說新的方法更好，我們馬上全部換掉。」平衡的人說：「這個變化是一次偶然，還是一個持續的趨勢？先觀察，再決定改多少。」一個像一塊石頭，一個像一片落葉，一個像一棵樹：根穩，枝葉卻能隨風擺動。", "一個學生聽不懂，可能是雜訊；一整班學生都聽不懂，可能是訊號；一次業績下滑，可能是雜訊；連續半年下滑，可能是訊號；一次吵架，可能是雜訊；同樣的架吵了十次，可能是訊號。分辨訊號與雜訊，就是看它是不是重複、持續、有一致的方向。", "我們以為進步的人，就是改變最多的人；其實進步的人，是改得剛剛好的人。最深的翻轉是：堅持和改變，從來不是對立的；真正的智慧，是知道什麼該堅持，什麼該改變。根要穩，才能讓枝葉自由地伸展；方向要清楚，才能讓方法靈活地調整。", "這週，選一個你最近很想改變、或者一直不想改變的地方，問自己兩個問題：這個變化，是一次偶然，還是一再發生？如果改，我是要改一點點，還是要大改？然後先觀察兩週，再做決定。第一次這樣做，你可能會覺得很慢；可是一個月後，你會發現，自己的決定變得更穩，也更少後悔。", "大樹在風中搖擺，可是它不會因為一陣風就倒下，也不會在風停了之後還一直彎著腰。它的根很深，所以枝葉可以自由地跳舞。願你也擁有這樣深的根；願你在變化的世界裡，既不僵硬，也不迷失；願你找到那個剛剛好的節奏，穩穩地，一直長大。"], "q": [["根要穩，枝葉才能自由地隨風擺動。", "With steady roots, the branches can dance freely in the wind."], ["這個變化是一次偶然，還是一再發生？先觀察兩週。", "Is this change a one-off or a pattern? Watch for two weeks first."]]}, {"page": "100 個語言升級｜從抱怨到診斷", "t": "你每天說出口的話，正在悄悄決定你的預測，也決定你的人生", "tags": "#語言升級 #從抱怨到診斷 #預測誤差 #LifeOS", "s": ["每次遇到困難，她都會說：「我運氣就是不好。」電腦當機，她說運氣不好；面試沒上，她說運氣不好；計畫延誤，她也說運氣不好。這句話說了很多年，她真的越來越覺得自己是一個倒楣的人。有一天，朋友半開玩笑地說：「妳要不要試試看，一個月不說『運氣不好』？」她答應了。一個月後，她發現，當她不能說運氣不好的時候，她開始去找真正的原因，而很多問題，其實都有原因。", "如果語言只是描述，為什麼一句話說久了，就變成了我們相信的事？如果我們用「運氣」解釋一切，是不是也就放棄了改變一切的可能？我們每天說出口的那些話，到底是在描述世界，還是在替我們預測未來？", "這個 APP 整理了一百個語言升級，核心的方向只有一個：把抱怨的語言，升級成診斷的語言。抱怨的語言，給的是結論；診斷的語言，給的是問題。例如：把「一定」改成「目前機率多少」；把「我覺得」改成「我目前假設」；把「都是這個原因」改成「可能有好幾個原因」；把「失敗了」改成「這次的預測誤差在哪裡」。語言一改，預測就跟著改，行動也跟著改。", "抱怨的語言說：「我就是運氣不好。」診斷的語言說：「這次的結果，有哪幾個可能的原因？」抱怨的語言說：「他從來都不聽我說。」診斷的語言說：「哪一種說法，他比較聽得進去？」抱怨的語言說：「這根本不可能。」診斷的語言說：「要讓這件事變得可能，需要什麼條件？」", "把「一定」換成「可能」，你就多了一點彈性；把「永遠」換成「這次」，你就多了一點希望；把「都是他的錯」換成「我們之間發生了什麼」，你就多了一點理解；把「我不行」換成「我還缺什麼能力」，你就多了一條路；把「運氣不好」換成「我能控制的是什麼」，你就把方向盤，拿回了自己手上。", "我們以為改變人生需要做很多大事，其實很多時候，是從改變一句話開始的。最深的翻轉是：語言不只是表達你的想法，它也在訓練你的大腦，用什麼方式預測世界。當你每天都用診斷的語言說話，你的大腦就會慢慢變成一個，習慣找原因、找方法、找可能性的大腦。", "這個月，挑一句你最常說的抱怨，例如「運氣不好」「好累」「沒辦法」，替自己定一個小小的規則：一個月內不說這句話，每次想說的時候，就換成一個診斷的問題。第一週，你會常常不小心說出口；第二週，你開始在說出口之前就停住；一個月後，你會發現，不只是你的話變了，你看待困難的眼光，也跟著變了。", "一顆種子落在什麼樣的土壤裡，就會長成什麼樣的植物；你每天說出口的話，就是撒在心裡的種子。願你挑選那些能長出希望的話；願你在每一次想抱怨的時候，都記得換一個問題；願你的心裡，慢慢長出一片，充滿可能性的森林。"], "q": [["你每天說出口的話，正在悄悄決定你的未來。", "The words you speak each day are quietly shaping your future."], ["一個月不說一句常用的抱怨，改成一個診斷的問題。", "For one month, replace a favorite complaint with a diagnostic question."]]}];
+var cur=0,hide=false;
+function g(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var QL=[['心靈雞湯｜Soul Soup',''],['激勵｜Motivation','act']];
+function qtext(p){return p.q?'\n\n'+p.q.map(function(x,k){return '【'+QL[k][0]+'】\n'+x[0]+'\n'+x[1]}).join('\n\n'):''}
+function qhtml(p){return p.q?'<div class="lfb-qs">'+p.q.map(function(x,k){return '<div class="lfb-q '+QL[k][1]+'"><small>'+QL[k][0]+'</small><b>'+esc(x[0])+'</b><i lang="en">'+esc(x[1])+'</i></div>'}).join('')+'</div>':''}
+function text(p){return '【'+p.t+'】\n\n'+p.s.join('\n\n')+qtext(p)+'\n\n'+p.tags}
+function list(){
+  var q=g('lfbQ').value.trim().toLowerCase();
+  g('lfbList').innerHTML=P.map(function(p,i){
+    if(q&&(p.page+' '+text(p)).toLowerCase().indexOf(q)<0)return '';
+    return '<button type="button" data-i="'+i+'" class="'+(i===cur?'cur':'')+'"><small>第 '+(i+1)+' 頁｜'+esc(p.page)+'</small>'+esc(p.t)+'</button>';
+  }).join('')||'<p style="padding:8px;font-size:14px">沒有符合的圖文</p>';
+}
+function show(i){
+  cur=i;var p=P[i];
+  g('lfbPost').innerHTML='<div class="lfb-eye">第 '+(i+1)+' / '+P.length+' 頁｜'+esc(p.page)+'</div><h2>'+esc(p.t)+'</h2><div class="lfb-meta">約 '+p.s.join('').replace(/\s/g,'').length+' 字 · 八種手法 · 文中情境為示例</div><div id="lfbBody" class="'+(hide?'notag':'')+'">'+p.s.map(function(x,k){return '<div class="lfb-part"><span class="lfb-tag">'+TAG[k]+'</span><p>'+esc(x)+'</p></div>'}).join('')+'</div>'+qhtml(p)+'<div class="lfb-tags">'+esc(p.tags)+'</div><div class="lfb-act"><button type="button" class="pri" id="lfbCopy">複製貼文</button><button type="button" id="lfbHide">'+(hide?'顯示':'隱藏')+'手法標籤</button><span class="lfb-st" id="lfbSt" role="status"></span></div>';
+  g('lfbPost').scrollTop=0;list();
+}
+function copy(){
+  var t=text(P[cur]),st=g('lfbSt');
+  function fall(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();st.textContent=ok?'已複製，可直接貼到臉書。':'無法自動複製，請手動選取內文。'}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){st.textContent='已複製，可直接貼到臉書。'},fall)}else fall();
+}
+g('lfbOpen').onclick=function(){g('lfb').classList.add('on');show(cur);g('lfbQ').focus()};
+g('lfbClose').onclick=function(){g('lfb').classList.remove('on');g('lfbOpen').focus()};
+g('lfb').addEventListener('click',function(e){
+  if(e.target===g('lfb'))g('lfbClose').onclick();
+  var b=e.target.closest&&e.target.closest('[data-i]');if(b)show(+b.getAttribute('data-i'));
+  if(e.target.id==='lfbCopy')copy();
+  if(e.target.id==='lfbHide'){hide=!hide;show(cur)}
+});
+g('lfbQ').addEventListener('input',list);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&g('lfb').classList.contains('on'))g('lfbClose').onclick()});
+})();
+</script>
 </body>
 </html>
